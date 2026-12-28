@@ -1,7 +1,7 @@
 {
   "name": "chatlet",
   "version": "0.1.0",
-  "description": "A native menu bar chat for macOS that any agent app can drive.",
+  "description": "A native menu bar chat for macOS for apps with bots.",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "build": "swift build -c release && tsc -p host/tsconfig.build.json",
     "check": "tsc -p host/tsconfig.json",
     "test": "node --test \"host/test/*.test.ts\" && swift test",
-    "demo": "swift build && node examples/fake-agent.ts",
+    "demo": "swift build && node examples/fake-bots.ts",
     "record": "node scripts/record/record.ts"
   },
   "dependencies": { "zod": "^4.6.0" },

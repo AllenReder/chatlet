@@ -1,20 +1,24 @@
 # chatlet
 
-A native menu bar chat for macOS that any agent app can drive. Think of how ChatGPT puts its
-[Dot in the Mac menu bar](https://x.com/ChatGPT/status/2133750215706571160), but for your own agents.
+A native menu bar chat for macOS, for apps with bots. Think of how ChatGPT puts its
+[Dot in the Mac menu bar](https://x.com/ChatGPT/status/2133750215706571160), but for bots of your own.
 
 <p align="center">
-  <img src="docs/images/approval.webp" width="440" alt="A notice drops from the menu bar icon, asks to run a command, and leaves once it is allowed">
+  <img src="docs/images/approval.webp" width="440" alt="A notice drops from the menu bar icon, asks to send an email, and leaves once it may">
 </p>
 
 chatlet is a small program your app starts. It draws the menu bar icon, drops new replies from
-it, and opens into a chat with a strip of agents. Your app keeps the conversations, the network and
+it, and opens into a chat with a strip of bots. Your app keeps the conversations, the network and
 the credentials, and talks to the panel in lines of JSON over standard input and output. So the
 app can be written in anything: Electron, Node, Python, Rust, Swift.
 
 - Streaming Markdown replies, pictures and files, history, unread marks and drafts per conversation
 - **Approvals and questions**, answered from the notice or the chat
 - Hidden, it uses no CPU
+
+**One bot, one conversation.** Every portrait is a bot whose conversation goes on for good, like a
+contact in a messaging app. There are no sessions, so a tool that starts over with every task, as
+most coding agents do, is a poor fit.
 
 It needs macOS 26, because the panel is drawn with Liquid Glass.
 
@@ -23,13 +27,13 @@ It needs macOS 26, because the panel is drawn with Liquid Glass.
     <td valign="top"><b>Chat</b><br>Replies stream in as Markdown.<br><br>
       <img src="docs/images/chat.webp" width="380" alt="A message is typed and sent, and the reply streams in with a table"></td>
     <td valign="top"><b>Answer questions</b><br>Pick one, pick several, or type.<br><br>
-      <img src="docs/images/questions.webp" width="380" alt="An agent asks two questions, answered by choosing one option and then two"></td>
+      <img src="docs/images/questions.webp" width="380" alt="A bot asks two questions, answered by choosing one option and then two"></td>
   </tr>
   <tr>
-    <td valign="top"><b>Switch agents</b><br>Click a portrait or swipe.<br><br>
+    <td valign="top"><b>Switch bots</b><br>Click a portrait or swipe.<br><br>
       <img src="docs/images/switch.webp" width="380" alt="Clicking the portraits slides from one conversation to the next"></td>
-    <td valign="top"><b>Read before you allow</b><br>Allow waits until the whole command is shown.<br><br>
-      <img src="docs/images/long-command.webp" width="380" alt="Allow stays disabled until Show all reveals the rest of a long script"></td>
+    <td valign="top"><b>Read before you agree</b><br>Nothing is approved before all of it is shown.<br><br>
+      <img src="docs/images/long-email.webp" width="380" alt="Send it stays disabled until Show all reveals the rest of a long email"></td>
   </tr>
 </table>
 
@@ -40,9 +44,9 @@ pnpm install
 pnpm demo
 ```
 
-This builds the panel and starts [a fake agent](examples/fake-agent.ts). It asks for approval after a
-few seconds. Planner asks questions, and Echo streams back what you write. Building needs Xcode 26
-or later and Node 22.18 or later.
+This builds the panel and starts [three fake bots](examples/fake-bots.ts). Inbox asks for approval
+after a few seconds, Travel asks questions, and Echo streams back what you write. Building needs
+Xcode 26 or later and Node 22.18 or later.
 
 ## Use it from Node or Electron
 
@@ -53,33 +57,33 @@ const chatlet = createChatlet({
   binary: "/path/to/chatlet",
   app: { name: "My App" },
   async send({ id, conversationId, text }) {
-    // Store the message under this id, then hand it to the agent.
+    // Store the message under this id, then hand it to the bot.
   },
   async answer({ conversationId, requestId, optionIds }) {
     // Settle the request, then update the conversation.
   },
 });
 
-chatlet.setConversations([{ id: "coder", name: "Coder" }]);
-chatlet.update("coder", {
+chatlet.setConversations([{ id: "inbox", name: "Inbox" }]);
+chatlet.update("inbox", {
   messages: [
-    { id: "1", text: "Clean the build", outgoing: true },
+    { id: "1", text: "Tell Sam that Thursday works", outgoing: true },
     {
       id: "2",
       request: {
-        id: "run-1",
+        id: "reply-1",
         kind: "approval",
-        title: "Run this command?",
-        detail: { text: "rm -rf .build", code: true },
+        title: "Send this reply?",
+        detail: { text: "Hi Sam, Thursday at ten works for me." },
         options: [
-          { id: "deny", label: "Deny", deny: true },
-          { id: "allow", label: "Allow" },
+          { id: "no", label: "Not yet", deny: true },
+          { id: "yes", label: "Send it" },
         ],
       },
     },
   ],
 });
-chatlet.alert("coder", "Run this command?", { persistent: true });
+chatlet.alert("inbox", "Send this reply?", { persistent: true });
 ```
 
 Pass the whole state of a conversation to `update` after every change. The library sends the panel
@@ -104,7 +108,7 @@ for line in panel.stdout:
     message = json.loads(line)
     if message["type"] == "ready":
         send(type="configure", protocol=1, app={"name": "Tiny"})
-        send(type="conversations", conversations=[{"id": "a", "name": "Agent"}])
+        send(type="conversations", conversations=[{"id": "a", "name": "Bot"}])
     elif message["type"] == "select":
         send(type="transcript", conversationId="a", messages=[{"id": "1", "text": "Hello"}])
 ```
@@ -141,7 +145,7 @@ pnpm record chat switch    # just these
 This films the real panel playing [scripts/record/scenes.ts](scripts/record/scenes.ts) and writes
 `docs/images`. It runs on a virtual display, so your screen, mouse and keyboard stay yours. The
 terminal needs Accessibility and Screen Recording in System Settings. To show something new, add a
-scene: it says what the agent does and which buttons get clicked. `--wallpaper` takes any picture, and
+scene: it says what the bot does and which buttons get clicked. `--wallpaper` takes any picture, and
 `--fps`, `--quality` and `--out` change the result.
 
 ## License

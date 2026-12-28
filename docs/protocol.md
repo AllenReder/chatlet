@@ -10,6 +10,8 @@ If the panel cannot read a line it stops with status 1. Its last line on standar
 Fields marked `?` can be left out. The exact types and limits are in
 [host/src/protocol.ts](../host/src/protocol.ts).
 
+Every bot is one conversation that goes on for good. There are no sessions.
+
 ## Order
 
 1. The panel sends `ready` with the protocol version it speaks. Stop if it is not yours.
@@ -60,21 +62,22 @@ A message can carry something the agent waits for:
 
 ```json
 {
-  "id": "run-1",
+  "id": "reply-1",
   "kind": "approval",
-  "title": "Run this command?",
-  "detail": { "text": "rm -rf .build", "code": true },
+  "title": "Send this reply?",
+  "detail": { "text": "Hi Sam, Thursday at ten works for me." },
   "options": [
-    { "id": "deny", "label": "Deny", "deny": true },
-    { "id": "allow", "label": "Allow" }
+    { "id": "no", "label": "Not yet", "deny": true },
+    { "id": "yes", "label": "Send it" }
   ],
-  "input": "Or say what to do instead",
+  "input": "Or say what to change",
   "state": "pending"
 }
 ```
 
 - `kind` is `approval` or `question`. An approval needs an option with `deny`. Every other option
   waits until the whole `detail` is on screen.
+- `detail.code` is for commands: a fixed-width font, with every hidden character spelled out.
 - `detail.truncated` says that you left some of it out. The panel then offers only to refuse or to
   open the app.
 - `multiple` lets a question take several options, sent together.

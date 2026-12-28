@@ -1,4 +1,4 @@
-// An agent app without an agent. Run `pnpm demo`, then look at the menu bar.
+// An app whose bots only pretend. Run `pnpm demo`, then look at the menu bar.
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -18,43 +18,43 @@ const binary = ["debug", "release"]
   .find(existsSync);
 if (!binary) throw new Error("Run swift build first");
 
-const agents = [
+const bots = [
   {
-    id: "coder",
-    name: "Coder",
-    image: portraits.coder,
-    hello: "Tell me what to run. I ask before I touch anything.",
-    reply: runCommand,
+    id: "inbox",
+    name: "Inbox",
+    image: portraits.inbox,
+    hello: "Tell me whom to write to. I ask before I send anything.",
+    reply: draftEmail,
   },
   {
-    id: "planner",
-    name: "Planner",
-    image: portraits.planner,
-    hello: "Tell me about a project and I will ask what I need to know.",
-    reply: plan,
+    id: "travel",
+    name: "Travel",
+    image: portraits.travel,
+    hello: "Tell me where you want to go and I will ask what I need to know.",
+    reply: planTrip,
   },
   {
     id: "echo",
     name: "Echo",
-    image: portraits.echo,
+    image: portraits.waves,
     hello: "Write something, or attach a picture.",
     reply: echo,
   },
 ];
 
 const chats = new Map<string, ConversationState & { messages: Message[]; unread: boolean }>(
-  agents.map(({ id, hello }) => [
+  bots.map(({ id, hello }) => [
     id,
     { messages: [{ id: randomUUID(), text: hello }], unread: false },
   ]),
 );
 const pictures = new Map<string, string>();
-/** Agents waiting for an answer, by request. */
+/** Bots waiting for an answer, by request. */
 const waiting = new Map<string, (answer: { optionIds?: string[]; text?: string }) => void>();
 
 const chatlet = createChatlet({
   binary,
-  app: { name: "Fake Agent" },
+  app: { name: "Fake Bots" },
   attachments: {
     types: { ".png": "image/png", ".jpg": "image/jpeg", ".pdf": "application/pdf" },
     maxBytes: 10 * 1024 * 1024,
@@ -78,7 +78,7 @@ const chatlet = createChatlet({
 
 function list() {
   chatlet.setConversations(
-    agents.map(({ id, name, image }) => {
+    bots.map(({ id, name, image }) => {
       const { messages, unread } = chats.get(id)!;
       const { text, request } = messages.at(-1)!;
       return { id, name, image, unread, preview: (request?.title ?? text ?? "").slice(0, 160) };
@@ -121,7 +121,7 @@ function send({ id, conversationId, text, files, requestId }: OutgoingMessage) {
     list();
   }
   if (requestId) return settle(requestId, { text });
-  void agents.find((agent) => agent.id === conversationId)!.reply(conversationId, text);
+  void bots.find((bot) => bot.id === conversationId)!.reply(conversationId, text);
 }
 
 async function ask(id: string, request: Omit<Request, "id">) {
@@ -160,59 +160,60 @@ async function write(id: string, text: string) {
   notify(id, text.slice(0, 200));
 }
 
-async function runCommand(id: string, text: string) {
+async function draftEmail(id: string, text: string) {
   change(id, { running: true });
   await sleep(700);
-  const long = /long|script/i.test(text);
-  const command = long
-    ? Array.from({ length: 12 }, (_, step) => `./deploy.sh --stage ${step + 1} --confirm`).join("\n")
-    : "rm -rf .build && swift test";
+  const long = /long/i.test(text);
   const { optionIds, text: instead } = await ask(id, {
     kind: "approval",
-    title: long ? "Run this script?" : "Run this command?",
-    detail: { text: command, code: true },
+    title: long ? "Send this to everyone?" : "Send this reply?",
+    detail: {
+      text: long
+        ? `Hi all,\n\n${["Friday", "Saturday", "Sunday"].map((day) => `${day}: we meet at nine by the main entrance. Bring water, a hat and good shoes.`).join("\n\n")}\n\nSee you there!`
+        : "Hi Sam, Thursday at ten works for me. See you then!",
+    },
     options: [
-      { id: "deny", label: "Deny", deny: true },
-      { id: "allow", label: "Allow" },
+      { id: "no", label: "Not yet", deny: true },
+      { id: "yes", label: "Send it" },
     ],
-    input: "Or say what to do instead",
+    input: "Or say what to change",
   });
-  if (instead) return write(id, `Understood. I will **not** run it, and do this instead:\n\n> ${instead}`);
-  if (optionIds?.includes("deny")) return write(id, "Fine, I left everything as it is.");
+  if (instead) return write(id, `I have **not** sent it, and will change this first:\n\n> ${instead}`);
+  if (optionIds?.includes("no")) return write(id, "Fine, it stays a draft.");
   await sleep(1200);
   await write(
     id,
-    "Done. All **27 tests** passed:\n\n| Suite | Time |\n|---|--:|\n| Panel | 0.04 s |\n| Host | 0.9 s |\n\n```sh\n$ swift test\nTest run with 27 tests passed\n```\n\nSay `long` to see a script that has to be opened first.",
+    "Sent. Two more came in, neither urgent:\n\n| From | About |\n|---|---|\n| Ana | Photos from Sunday |\n| Library | A book is due Friday |\n\nSay `long` to see an email that has to be opened first.",
   );
 }
 
-async function plan(id: string) {
+async function planTrip(id: string) {
   change(id, { running: true });
   await sleep(700);
   const place = await ask(id, {
     kind: "question",
-    title: "Where should the data live?",
+    title: "Where do you want to stay?",
     options: [
-      { id: "sqlite", label: "SQLite", description: "One file, no server" },
-      { id: "postgres", label: "Postgres", description: "For many writers at once" },
+      { id: "Alfama", label: "Alfama", description: "Old streets below the castle" },
+      { id: "Baixa", label: "Baixa", description: "Flat, and close to everything" },
     ],
     input: "Or type your own answer",
   });
   await sleep(500);
   const parts = await ask(id, {
     kind: "question",
-    title: "What comes first?",
+    title: "What should I look for?",
     multiple: true,
     options: [
-      { id: "api", label: "API" },
-      { id: "ui", label: "Interface" },
-      { id: "docs", label: "Documentation" },
+      { id: "flights", label: "Flights" },
+      { id: "a hotel", label: "Hotel" },
+      { id: "museum tickets", label: "Museum tickets" },
     ],
   });
-  const first = parts.optionIds?.join(", ") ?? parts.text;
+  const wanted = parts.optionIds?.join(", ") ?? parts.text;
   await write(
     id,
-    `Here is the plan:\n\n1. Store data in **${place.optionIds?.[0] ?? place.text}**\n2. Build ${first}\n3. Ship it`,
+    `Here is the plan:\n\n1. Stay in **${place.optionIds?.[0] ?? place.text}**\n2. Look for ${wanted}\n3. Ask you before I pay for anything`,
   );
 }
 
@@ -226,8 +227,8 @@ process.once("SIGINT", () => {
   chatlet.close();
   process.exit(0);
 });
-console.log("Fake Agent is in the menu bar. Press Control-C to stop it.");
+console.log("Fake Bots is in the menu bar. Press Control-C to stop it.");
 if (!process.argv.includes("--quiet")) {
   await sleep(2500);
-  await runCommand("coder", "");
+  await draftEmail("inbox", "");
 }

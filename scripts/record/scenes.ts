@@ -35,49 +35,51 @@ export interface Scene {
 }
 
 export const team: Conversation[] = [
-  { id: "coder", name: "Coder", image: portraits.coder },
-  { id: "planner", name: "Planner", image: portraits.planner },
-  { id: "echo", name: "Scout", image: portraits.echo },
+  { id: "inbox", name: "Inbox", image: portraits.inbox },
+  { id: "travel", name: "Travel", image: portraits.travel },
+  { id: "scout", name: "Scout", image: portraits.waves },
 ];
 
 const outgoing = (id: string, text: string): Message => ({ id, text, outgoing: true });
 const incoming = (id: string, text: string): Message => ({ id, text, markdown: true });
 
 const history = {
-  coder: [
-    outgoing("c1", "The build fails since this morning"),
-    incoming("c2", "Found it: a stale cache in `.build`. A clean build fixes it."),
+  inbox: [
+    outgoing("i1", "Anything urgent this morning?"),
+    incoming("i2", "Just one: Sam asks if **Thursday at ten** works for you."),
   ],
-  planner: [
-    outgoing("p1", "What is left before we ship?"),
-    incoming("p2", "Two things:\n\n1. **Release notes**\n2. A last look at the icon"),
+  travel: [
+    outgoing("t1", "Is everything booked for Lisbon?"),
+    incoming("t2", "Two things are left:\n\n1. **Hotel** for Saturday\n2. A ride from the airport"),
   ],
-  echo: [
-    outgoing("e1", "Any news on the crash reports?"),
-    incoming("e2", "Down to **3 today**, from 41 last week. All three are on the old version."),
+  scout: [
+    outgoing("s1", "Tell me when the camera gets cheaper"),
+    incoming("s2", "It is **15% off** since this morning, the lowest price I have seen."),
   ],
 };
+
+const permission: Request["options"] = [
+  { id: "no", label: "Not yet", deny: true },
+  { id: "yes", label: "Send it" },
+];
 
 export const scenes: Record<string, Scene> = {
   approval: {
     height: 290,
-    messages: { ...history, coder: [] },
+    messages: { ...history, inbox: [] },
     async play({ ask, alert, wait, cover, click, rest }) {
       await wait(500);
-      const answer = ask("coder", {
+      const answer = ask("inbox", {
         kind: "approval",
-        title: "Run this command?",
-        detail: { text: "rm -rf .build && swift test", code: true },
-        options: [
-          { id: "deny", label: "Deny", deny: true },
-          { id: "allow", label: "Allow" },
-        ],
+        title: "Send this reply?",
+        detail: { text: "Hi Sam, Thursday at ten works for me. See you then!" },
+        options: permission,
       });
-      alert("coder", "Run this command?", true);
+      alert("inbox", "Send this reply?", true);
       await wait(800);
       cover();
       await wait(1000);
-      await click("Allow");
+      await click("Send it");
       await answer;
       await rest();
       await wait(2600);
@@ -94,13 +96,13 @@ export const scenes: Record<string, Scene> = {
       await wait(700);
       cover();
       await wait(500);
-      await write("Great, run the tests too");
+      await write("Tell Sam yes. What else?");
       await wait(500);
-      running("coder", true);
+      running("inbox", true);
       await wait(1100);
       await reply(
-        "coder",
-        "All **42 tests** passed.\n\n| Suite | Time |\n|---|--:|\n| Panel | 0.04 s |\n| Host | 0.9 s |\n\nNothing else to clean up.",
+        "inbox",
+        "Done. Two more, neither urgent:\n\n| From | About |\n|---|---|\n| Ana | Photos from Sunday |\n| Library | A book is due |\n\nShall I **renew the book**?",
       );
       await wait(1300);
       await clickIcon();
@@ -111,15 +113,15 @@ export const scenes: Record<string, Scene> = {
 
   questions: {
     height: 580,
-    messages: { ...history, planner: [outgoing("p1", "Plan the new sync service")] },
+    messages: { ...history, travel: [outgoing("t1", "Plan a weekend in Lisbon")] },
     conversations: [team[1]!, team[0]!, team[2]!],
     async play({ clickIcon, ask, wait, cover, click, rest, running, reply }) {
-      const place = ask("planner", {
+      const place = ask("travel", {
         kind: "question",
-        title: "Where should the data live?",
+        title: "Where do you want to stay?",
         options: [
-          { id: "sqlite", label: "SQLite", description: "One file, no server" },
-          { id: "postgres", label: "Postgres", description: "For many writers at once" },
+          { id: "alfama", label: "Alfama", description: "Old streets below the castle" },
+          { id: "baixa", label: "Baixa", description: "Flat, and close to everything" },
         ],
         input: "Or type your own answer",
       });
@@ -128,29 +130,29 @@ export const scenes: Record<string, Scene> = {
       await wait(800);
       cover();
       await wait(900);
-      await click("SQLite");
+      await click("Alfama");
       await place;
-      running("planner", true);
+      running("travel", true);
       await wait(700);
-      const parts = ask("planner", {
+      const parts = ask("travel", {
         kind: "question",
-        title: "What comes first?",
+        title: "What should I look for?",
         multiple: true,
         options: [
-          { id: "api", label: "API" },
-          { id: "ui", label: "Interface" },
-          { id: "docs", label: "Documentation" },
+          { id: "flights", label: "Flights" },
+          { id: "hotel", label: "Hotel" },
+          { id: "tickets", label: "Museum tickets" },
         ],
       });
       await wait(900);
-      await click("API");
-      await click("Documentation");
+      await click("Flights");
+      await click("Museum tickets");
       await click("Submit");
       await parts;
       await rest();
-      running("planner", true);
+      running("travel", true);
       await wait(700);
-      await reply("planner", "Then I start with the **API** and its docs, on **SQLite**.");
+      await reply("travel", "On it. I will ask you again **before I pay** for anything.");
       await wait(1500);
     },
   },
@@ -164,11 +166,11 @@ export const scenes: Record<string, Scene> = {
       await wait(800);
       cover();
       await wait(600);
-      await click("Planner");
+      await click("Travel");
       await wait(900);
       await click("Scout");
       await wait(900);
-      await click("Coder");
+      await click("Inbox");
       await wait(900);
       await clickIcon();
       await rest();
@@ -176,31 +178,17 @@ export const scenes: Record<string, Scene> = {
     },
   },
 
-  "long-command": {
+  "long-email": {
     height: 580,
-    messages: { ...history, coder: [outgoing("c1", "Ship it")] },
+    messages: { ...history, inbox: [outgoing("i1", "Tell everyone about Saturday")] },
     async play({ clickIcon, ask, wait, cover, click, rest }) {
-      const answer = ask("coder", {
+      const answer = ask("inbox", {
         kind: "approval",
-        title: "Run this script?",
+        title: "Send this to 14 people?",
         detail: {
-          text: [
-            "git tag v1.4.0",
-            "git push origin v1.4.0",
-            "swift build -c release",
-            "./package.sh --sign --notarize",
-            "./upload.sh --channel beta",
-            "./smoke-test.sh --channel beta",
-            "./upload.sh --channel stable",
-            "./smoke-test.sh --channel stable",
-            "./announce.sh --version 1.4.0",
-          ].join("\n"),
-          code: true,
+          text: "Hi all,\n\nWe meet on Saturday at nine by the main entrance. Bring water, a hat and good shoes.\n\nLunch is at the lake around one. Tell me if there is something you do not eat.\n\nIf it rains, we go on Sunday instead.\n\nSee you there!",
         },
-        options: [
-          { id: "deny", label: "Deny", deny: true },
-          { id: "allow", label: "Allow" },
-        ],
+        options: permission,
       });
       await wait(400);
       await clickIcon();
@@ -209,7 +197,7 @@ export const scenes: Record<string, Scene> = {
       await wait(1200);
       await click("Show all");
       await wait(1300);
-      await click("Allow");
+      await click("Send it");
       await answer;
       await rest();
       await wait(1500);

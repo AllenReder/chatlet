@@ -146,7 +146,7 @@ struct RequestCard: View {
   }
 }
 
-/// What the agent wants to do. Approving waits until all of it is on screen.
+/// What the bot wants to do. Approving waits until all of it is on screen.
 private struct RequestDetail: View {
   private static let lines = 8
   let chat: PanelModel
