@@ -3,16 +3,19 @@
   "version": "0.1.0",
   "description": "A native menu bar chat for macOS for apps with bots.",
   "license": "Apache-2.0",
-  "private": true,
+  "keywords": ["macos", "menu-bar", "chat", "bot", "electron", "liquid-glass"],
+  "repository": { "type": "git", "url": "git+https://github.com/AllenReder/chatlet.git" },
   "type": "module",
-  "os": ["darwin"],
   "engines": { "node": ">=22.18" },
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
   },
-  "files": ["dist", "LICENSE"],
+  "bin": { "chatlet": "dist/chatlet" },
+  "files": ["dist"],
   "scripts": {
-    "build": "swift build -c release && tsc -p host/tsconfig.build.json",
+    "build": "scripts/build.sh",
+    "prepack": "scripts/build.sh",
+    "prepublishOnly": "scripts/build.sh && swift build && pnpm check && pnpm test",
     "check": "tsc -p host/tsconfig.json",
     "test": "node --test \"host/test/*.test.ts\" && swift test",
     "demo": "swift build && node examples/fake-bots.ts",

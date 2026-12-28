@@ -1,5 +1,17 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { release } from "node:os";
+import { fileURLToPath } from "node:url";
 import type { HostMessage } from "./protocol.ts";
+
+/** Whether this computer can show the panel. Check it before createChatlet in an app that also runs elsewhere. */
+// Darwin 25 is macOS 26.
+export const supported = process.platform === "darwin" && Number.parseInt(release(), 10) >= 25;
+
+/** The panel in this package. Nothing can start from inside an Electron archive, so packagers put it beside one. */
+export const panelPath = fileURLToPath(new URL("chatlet", import.meta.url)).replace(
+  "/app.asar/",
+  "/app.asar.unpacked/",
+);
 
 /** All the panel sees of the host's environment, so no secret can leak into it. */
 const inherited = ["HOME", "LANG", "TMPDIR"];

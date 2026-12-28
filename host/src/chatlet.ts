@@ -1,6 +1,6 @@
 import { extname } from "node:path";
 import * as z from "zod";
-import { type PanelPipe, startPanel } from "./process.ts";
+import { type PanelPipe, panelPath, startPanel } from "./process.ts";
 import type {
   Anchor,
   AttachmentRules,
@@ -91,8 +91,8 @@ export interface AlertOptions {
 }
 
 export interface ChatletOptions extends Identity, Handlers {
-  /** Path of the chatlet executable. */
-  binary: string;
+  /** Path of the chatlet executable, when it is not the one in this package. */
+  binary?: string;
   tray?: Tray;
   /** Replaces the process in tests. */
   start?: typeof startPanel;
@@ -136,7 +136,7 @@ export function createChatlet(options: ChatletOptions) {
   let frame: NodeJS.Timeout | undefined;
   let turn: NodeJS.Timeout | undefined;
 
-  const pipe: PanelPipe = (options.start ?? startPanel)(options.binary, receive, fail);
+  const pipe: PanelPipe = (options.start ?? startPanel)(options.binary ?? panelPath, receive, fail);
 
   function stop() {
     closed = true;

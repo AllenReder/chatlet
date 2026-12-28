@@ -50,11 +50,16 @@ Xcode 26 or later and Node 22.18 or later.
 
 ## Use it from Node or Electron
 
+```sh
+npm install chatlet
+```
+
+The package brings the panel for Apple silicon and Intel, so there is nothing to build.
+
 ```ts
 import { createChatlet } from "chatlet";
 
 const chatlet = createChatlet({
-  binary: "/path/to/chatlet",
   app: { name: "My App" },
   async send({ id, conversationId, text }) {
     // Store the message under this id, then hand it to the bot.
@@ -91,12 +96,17 @@ only what is new, prepares the neighboring conversations and queues alerts. An a
 bar icon, such as an Electron `Tray`, passes `tray` and the panel hangs from that instead. The other
 options are described in [host/src/chatlet.ts](host/src/chatlet.ts).
 
-The package is not on npm yet. `pnpm run build` writes the library to `dist` and the panel to
-`.build/release/chatlet`.
+The package installs on every system, but the panel only runs on macOS 26 or later. An app that also
+runs elsewhere calls `createChatlet` only when `supported` is true.
+
+In a packaged Electron app the panel has to stay outside the asar archive. electron-builder takes it
+out by itself and signs it along with the app. Tell other packagers to unpack
+`node_modules/chatlet/dist/chatlet`. If you bundle your main process, leave chatlet out of the bundle.
 
 ## Use it from anything else
 
-[docs/protocol.md](docs/protocol.md) describes the messages. This is a whole host:
+`npm install -g chatlet` adds the panel as a command, and [docs/protocol.md](docs/protocol.md)
+describes the messages. This is a whole host:
 
 ```python
 import json, subprocess
@@ -128,6 +138,7 @@ the panel offers to open your app.
 
 ```sh
 swift build && pnpm test && pnpm check
+pnpm run build    # the npm package, in dist
 ```
 
 `Sources/ChatletPanel` is the panel, `host` the Node library. The two copies of the protocol,
