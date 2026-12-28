@@ -1,0 +1,3 @@
+import ChatletPanel
+
+runPanel()
