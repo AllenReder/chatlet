@@ -50,14 +50,11 @@ Xcode 26 or later and Node 22.18 or later.
 
 ## Use it from Node or Electron
 
-menubots is not on npm yet. Until it is, pack it from a clone and install the file in your app:
-
 ```sh
-pnpm install && npm pack
-npm install /path/to/menubots-0.1.0.tgz
+npm install menubots
 ```
 
-The package brings the panel for Apple silicon and Intel, so your users have nothing to build.
+The package brings the panel for Apple silicon and Intel, so there is nothing to build.
 
 ```ts
 import { createMenuBots } from "menubots";
@@ -108,7 +105,7 @@ out by itself and signs it along with the app. Tell other packagers to unpack
 
 ## Use it from anything else
 
-Installed with `npm install -g`, the package adds the panel as a command, and [docs/protocol.md](docs/protocol.md)
+`npm install -g menubots` adds the panel as a command, and [docs/protocol.md](docs/protocol.md)
 describes the messages. This is a whole host:
 
 ```python
