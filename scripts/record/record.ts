@@ -16,7 +16,7 @@ import { parseArgs, promisify } from "node:util";
 import {
   type Anchor,
   type ConversationState,
-  createChatlet,
+  createMenuBots,
   type Message,
   settleMarkdown,
   startPanel,
@@ -24,7 +24,7 @@ import {
 import { type Actor, type Scene, scenes, team } from "./scenes.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const binary = path.join(root, ".build/release/chatlet");
+const binary = path.join(root, ".build/release/menubots");
 const stageBinary = path.join(root, ".build/stage");
 const width = 440;
 
@@ -94,7 +94,7 @@ async function film(stage: Stage, anchor: Anchor, scene: Scene) {
   let started = 0;
   let cover = 0;
 
-  const chatlet = createChatlet({
+  const menuBots = createMenuBots({
     binary,
     app: { name: "Your App" },
     tray: { anchor: () => anchor, cover: (covered) => void stage.run("icon", { on: !covered }) },
@@ -117,7 +117,7 @@ async function film(stage: Stage, anchor: Anchor, scene: Scene) {
   function change(id: string, next: Partial<ConversationState> = {}) {
     const chat = { ...chats.get(id)!, ...next };
     chats.set(id, chat);
-    chatlet.update(id, chat);
+    menuBots.update(id, chat);
   }
 
   function add(id: string, message: Message) {
@@ -130,7 +130,7 @@ async function film(stage: Stage, anchor: Anchor, scene: Scene) {
     cover: () => void (cover = performance.now() - started),
     async clickIcon() {
       await stage.run("clickIcon");
-      chatlet.toggle();
+      menuBots.toggle();
     },
     click: async (button) => void (await stage.run("click", { name: button, pid })),
     point: async (button) => void (await stage.run("point", { name: button, pid })),
@@ -141,7 +141,7 @@ async function film(stage: Stage, anchor: Anchor, scene: Scene) {
       await stage.run("click", { name: "Send", pid });
       await stage.run("rest");
     },
-    alert: (id, text, persistent) => void chatlet.alert(id, text, { persistent }),
+    alert: (id, text, persistent) => void menuBots.alert(id, text, { persistent }),
     say: (id, message) => add(id, { id: `s${count++}`, ...message }),
     running: (id, running) => change(id, { running }),
     async reply(id, markdown) {
@@ -169,9 +169,9 @@ async function film(stage: Stage, anchor: Anchor, scene: Scene) {
     },
   };
 
-  const folder = mkdtempSync(path.join(tmpdir(), "chatlet-film-"));
+  const folder = mkdtempSync(path.join(tmpdir(), "menubots-film-"));
   try {
-    chatlet.setConversations(conversations);
+    menuBots.setConversations(conversations);
     for (const id of chats.keys()) change(id);
     // The panel builds itself before the first click.
     await sleep(900);
@@ -192,7 +192,7 @@ async function film(stage: Stage, anchor: Anchor, scene: Scene) {
     rmSync(folder, { recursive: true, force: true });
     throw error;
   } finally {
-    chatlet.close();
+    menuBots.close();
   }
 }
 

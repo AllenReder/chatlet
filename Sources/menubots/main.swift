@@ -1,0 +1,3 @@
+import MenuBotsPanel
+
+runPanel()

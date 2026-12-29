@@ -1,4 +1,4 @@
-// Mirrors Sources/ChatletPanel/Protocol.swift. docs/protocol.md explains every message.
+// Mirrors Sources/MenuBotsPanel/Protocol.swift. docs/protocol.md explains every message.
 import * as z from "zod";
 
 /** Raised only when an older host or panel would misread the other side. */

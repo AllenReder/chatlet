@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import ChatletPanel
+@testable import MenuBotsPanel
 
 @MainActor
 private final class Desk {
@@ -152,7 +152,7 @@ private func approval(
     let request = Request(id: "q", kind: .question, title: "Name?", input: "Type a name")
     desk.panel.present(.chat)
     desk.show(request, canSend: true)
-    desk.panel.binding("a").wrappedValue = "chatlet"
+    desk.panel.binding("a").wrappedValue = "menubots"
     desk.panel.send("a")
     #expect(desk.actions.last?.type == .send && desk.actions.last?.requestId == "q")
 

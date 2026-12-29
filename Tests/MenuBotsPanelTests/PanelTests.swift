@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 
-@testable import ChatletPanel
+@testable import MenuBotsPanel
 
 let testConfiguration = PanelConfiguration(
   app: AppIdentity(name: "Test"),

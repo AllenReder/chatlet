@@ -103,7 +103,7 @@ final class PanelApp: NSObject, NSApplicationDelegate {
 
   /// The last line on standard error tells the host's developer what went wrong.
   private nonisolated static func fail(_ reason: String) -> Never {
-    FileHandle.standardError.write(Data("chatlet: \(reason)\n".utf8))
+    FileHandle.standardError.write(Data("menubots: \(reason)\n".utf8))
     exit(1)
   }
 

@@ -1,11 +1,11 @@
 # Protocol, version 1
 
-The host starts `chatlet` and exchanges JSON with it, one object per line, in UTF-8. The host writes
+The host starts `menubots` and exchanges JSON with it, one object per line, in UTF-8. The host writes
 to the panel's standard input and reads its standard output. When standard input closes, the panel
 quits.
 
 If the panel cannot read a line it stops with status 1. Its last line on standard error starts with
-`chatlet: ` and names the field, never its value.
+`menubots: ` and names the field, never its value.
 
 Fields marked `?` can be left out. The exact types and limits are in
 [host/src/protocol.ts](../host/src/protocol.ts).

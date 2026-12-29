@@ -1,16 +1,16 @@
 {
-  "name": "chatlet",
+  "name": "menubots",
   "version": "0.1.0",
   "description": "A native menu bar chat for macOS for apps with bots.",
   "license": "Apache-2.0",
   "keywords": ["macos", "menu-bar", "chat", "bot", "electron", "liquid-glass"],
-  "repository": { "type": "git", "url": "git+https://github.com/AllenReder/chatlet.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/AllenReder/menubots.git" },
   "type": "module",
   "engines": { "node": ">=22.18" },
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
   },
-  "bin": { "chatlet": "dist/chatlet" },
+  "bin": { "menubots": "dist/menubots" },
   "files": ["dist"],
   "scripts": {
     "build": "scripts/build.sh",

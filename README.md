@@ -1,4 +1,4 @@
-# chatlet
+# menubots
 
 A native menu bar chat for macOS, for apps with bots. Think of how ChatGPT puts its
 [Dot in the Mac menu bar](https://x.com/ChatGPT/status/2133750215706571160), but for bots of your own.
@@ -7,7 +7,7 @@ A native menu bar chat for macOS, for apps with bots. Think of how ChatGPT puts 
   <img src="docs/images/approval.webp" width="440" alt="A notice drops from the menu bar icon, asks to send an email, and leaves once it may">
 </p>
 
-chatlet is a small program your app starts. It draws the menu bar icon, drops new replies from
+menubots is a small program your app starts. It draws the menu bar icon, drops new replies from
 it, and opens into a chat with a strip of bots. Your app keeps the conversations, the network and
 the credentials, and talks to the panel in lines of JSON over standard input and output. So the
 app can be written in anything: Electron, Node, Python, Rust, Swift.
@@ -50,16 +50,19 @@ Xcode 26 or later and Node 22.18 or later.
 
 ## Use it from Node or Electron
 
+menubots is not on npm yet. Until it is, pack it from a clone and install the file in your app:
+
 ```sh
-npm install chatlet
+pnpm install && npm pack
+npm install /path/to/menubots-0.1.0.tgz
 ```
 
-The package brings the panel for Apple silicon and Intel, so there is nothing to build.
+The package brings the panel for Apple silicon and Intel, so your users have nothing to build.
 
 ```ts
-import { createChatlet } from "chatlet";
+import { createMenuBots } from "menubots";
 
-const chatlet = createChatlet({
+const menuBots = createMenuBots({
   app: { name: "My App" },
   async send({ id, conversationId, text }) {
     // Store the message under this id, then hand it to the bot.
@@ -69,8 +72,8 @@ const chatlet = createChatlet({
   },
 });
 
-chatlet.setConversations([{ id: "inbox", name: "Inbox" }]);
-chatlet.update("inbox", {
+menuBots.setConversations([{ id: "inbox", name: "Inbox" }]);
+menuBots.update("inbox", {
   messages: [
     { id: "1", text: "Tell Sam that Thursday works", outgoing: true },
     {
@@ -88,30 +91,30 @@ chatlet.update("inbox", {
     },
   ],
 });
-chatlet.alert("inbox", "Send this reply?", { persistent: true });
+menuBots.alert("inbox", "Send this reply?", { persistent: true });
 ```
 
 Pass the whole state of a conversation to `update` after every change. The library sends the panel
 only what is new, prepares the neighboring conversations and queues alerts. An app with its own menu
 bar icon, such as an Electron `Tray`, passes `tray` and the panel hangs from that instead. The other
-options are described in [host/src/chatlet.ts](host/src/chatlet.ts).
+options are described in [host/src/menubots.ts](host/src/menubots.ts).
 
 The package installs on every system, but the panel only runs on macOS 26 or later. An app that also
-runs elsewhere calls `createChatlet` only when `supported` is true.
+runs elsewhere calls `createMenuBots` only when `supported` is true.
 
 In a packaged Electron app the panel has to stay outside the asar archive. electron-builder takes it
 out by itself and signs it along with the app. Tell other packagers to unpack
-`node_modules/chatlet/dist/chatlet`. If you bundle your main process, leave chatlet out of the bundle.
+`node_modules/menubots/dist/menubots`. If you bundle your main process, leave menubots out of the bundle.
 
 ## Use it from anything else
 
-`npm install -g chatlet` adds the panel as a command, and [docs/protocol.md](docs/protocol.md)
+Installed with `npm install -g`, the package adds the panel as a command, and [docs/protocol.md](docs/protocol.md)
 describes the messages. This is a whole host:
 
 ```python
 import json, subprocess
 
-panel = subprocess.Popen(["chatlet"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+panel = subprocess.Popen(["menubots"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 def send(**message): print(json.dumps(message), file=panel.stdin, flush=True)
 
 for line in panel.stdout:
@@ -141,8 +144,8 @@ swift build && pnpm test && pnpm check
 pnpm run build    # the npm package, in dist
 ```
 
-`Sources/ChatletPanel` is the panel, `host` the Node library. The two copies of the protocol,
-[Protocol.swift](Sources/ChatletPanel/Protocol.swift) and [protocol.ts](host/src/protocol.ts), are
+`Sources/MenuBotsPanel` is the panel, `host` the Node library. The two copies of the protocol,
+[Protocol.swift](Sources/MenuBotsPanel/Protocol.swift) and [protocol.ts](host/src/protocol.ts), are
 checked against each other by [host/test/panel.test.ts](host/test/panel.test.ts).
 
 ### Record the animations
@@ -163,4 +166,4 @@ scene: it says what the bot does and which buttons get clicked. `--wallpaper` ta
 
 [Apache 2.0](LICENSE)
 
-chatlet is an independent project, not affiliated with OpenAI. ChatGPT is a trademark of OpenAI.
+menubots is an independent project, not affiliated with OpenAI. ChatGPT is a trademark of OpenAI.

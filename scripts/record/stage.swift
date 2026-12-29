@@ -199,7 +199,7 @@ final class Film: NSObject, SCStreamOutput, @unchecked Sendable {
   private func addDisplay() async throws -> NSScreen {
     let descriptor = CGVirtualDisplayDescriptor()
     descriptor.queue = .main
-    descriptor.name = "chatlet stage"
+    descriptor.name = "menubots stage"
     (descriptor.maxPixelsWide, descriptor.maxPixelsHigh) = (2560, 2880)
     descriptor.sizeInMillimeters = CGSize(width: 298, height: 336)
     (descriptor.vendorID, descriptor.productID, descriptor.serialNum) = (0xC4A7, 0xC4A7, 1)

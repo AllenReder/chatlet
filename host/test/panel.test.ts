@@ -6,7 +6,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { type HostMessage, hostMessage, startPanel } from "../src/index.ts";
 
-const binary = fileURLToPath(new URL("../../.build/debug/chatlet", import.meta.url));
+const binary = fileURLToPath(new URL("../../.build/debug/menubots", import.meta.url));
 const skip = existsSync(binary) ? false : "Run swift build first";
 
 async function run(messages: unknown[]) {

@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import {
   type ConversationState,
-  createChatlet,
+  createMenuBots,
   type Message,
   type OutgoingMessage,
   type Request,
@@ -14,7 +14,7 @@ import {
 import { portraits } from "./portraits.ts";
 
 const binary = ["debug", "release"]
-  .map((mode) => fileURLToPath(new URL(`../.build/${mode}/chatlet`, import.meta.url)))
+  .map((mode) => fileURLToPath(new URL(`../.build/${mode}/menubots`, import.meta.url)))
   .find(existsSync);
 if (!binary) throw new Error("Run swift build first");
 
@@ -52,7 +52,7 @@ const pictures = new Map<string, string>();
 /** Bots waiting for an answer, by request. */
 const waiting = new Map<string, (answer: { optionIds?: string[]; text?: string }) => void>();
 
-const chatlet = createChatlet({
+const menuBots = createMenuBots({
   binary,
   app: { name: "Fake Bots" },
   attachments: {
@@ -77,7 +77,7 @@ const chatlet = createChatlet({
 });
 
 function list() {
-  chatlet.setConversations(
+  menuBots.setConversations(
     bots.map(({ id, name, image }) => {
       const { messages, unread } = chats.get(id)!;
       const { text, request } = messages.at(-1)!;
@@ -88,7 +88,7 @@ function list() {
 
 function change(id: string, next: Partial<ConversationState> = {}) {
   const chat = Object.assign(chats.get(id)!, next);
-  chatlet.update(id, chat);
+  menuBots.update(id, chat);
 }
 
 function say(id: string, message: Omit<Message, "id">, next?: Partial<ConversationState>) {
@@ -103,7 +103,7 @@ function say(id: string, message: Omit<Message, "id">, next?: Partial<Conversati
 function notify(id: string, text: string, persistent = false) {
   chats.get(id)!.unread = true;
   list();
-  chatlet.alert(id, text, { sound: true, persistent });
+  menuBots.alert(id, text, { sound: true, persistent });
 }
 
 function send({ id, conversationId, text, files, requestId }: OutgoingMessage) {
@@ -221,10 +221,10 @@ function echo(id: string, text: string) {
   return write(id, text ? `You wrote:\n\n> ${text}` : "Nice picture.");
 }
 
-for (const [id, chat] of chats) chatlet.update(id, chat);
+for (const [id, chat] of chats) menuBots.update(id, chat);
 list();
 process.once("SIGINT", () => {
-  chatlet.close();
+  menuBots.close();
   process.exit(0);
 });
 console.log("Fake Bots is in the menu bar. Press Control-C to stop it.");

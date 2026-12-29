@@ -90,8 +90,8 @@ export interface AlertOptions {
   persistent?: boolean;
 }
 
-export interface ChatletOptions extends Identity, Handlers {
-  /** Path of the chatlet executable, when it is not the one in this package. */
+export interface MenuBotsOptions extends Identity, Handlers {
+  /** Path of the menubots executable, when it is not the one in this package. */
   binary?: string;
   tray?: Tray;
   /** Replaces the process in tests. */
@@ -114,7 +114,7 @@ const pending = (page: Page | undefined) =>
 const words = (error: unknown) =>
   ((error instanceof Error && error.message) || "Something went wrong").slice(0, 1024);
 
-export function createChatlet(options: ChatletOptions) {
+export function createMenuBots(options: MenuBotsOptions) {
   const pages = new Map<string, Page>();
   const images = new Map<string, string | null>();
   const files = new Map<string, OutgoingMessage["files"][number]>();
@@ -226,7 +226,7 @@ export function createChatlet(options: ChatletOptions) {
     });
     if (messages.length <= limits.messages) return messages;
     const kept = messages.slice(1 - limits.messages);
-    return [{ id: "chatlet-overflow", overflow: true }, ...kept];
+    return [{ id: "menubots-overflow", overflow: true }, ...kept];
   }
 
   function preview(id: string) {
@@ -492,4 +492,4 @@ export function createChatlet(options: ChatletOptions) {
   };
 }
 
-export type Chatlet = ReturnType<typeof createChatlet>;
+export type MenuBots = ReturnType<typeof createMenuBots>;
